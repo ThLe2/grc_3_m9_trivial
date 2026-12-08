@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Trivial GRC — Jour 3 · TMK Performances</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;padding:18px 14px;font-family:Helvetica,Arial,sans-serif;background:#FAF6F8;
+     color:#3C3C3C;line-height:1.5;font-size:14px}
+.wrap{max-width:1180px;margin:0 auto}
+.head{background:#5E1349;color:#fff;border-radius:12px;padding:18px 22px;margin-bottom:16px}
+.head h1{margin:0;font-size:22px;letter-spacing:.3px}
+.head p{margin:4px 0 0;font-size:13px;opacity:.88}
+.card{background:#fff;border:1px solid #E8DCE5;border-radius:12px;padding:20px}
+h2{font-size:16px;color:#5E1349;margin:0 0 10px}
+.rule{background:#F4E6EE;border-left:4px solid #8C1E70;border-radius:0 8px 8px 0;
+      padding:12px 16px;font-size:13px;margin-bottom:18px}
+.rule b{color:#5E1349}
+.modes{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:6px}
+.btn{background:#8C1E70;color:#fff;border:0;border-radius:9px;padding:13px 26px;font-size:15px;
+     font-weight:700;font-family:inherit;cursor:pointer}
+.btn:hover{background:#5E1349}
+.btn:disabled{background:#c8bcc4;cursor:not-allowed}
+.btn-sec{background:#fff;color:#8C1E70;border:1.5px solid #8C1E70}
+.btn-sec:hover{background:#F4E6EE;color:#5E1349}
+.teams{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin:14px 0 16px}
+.tf label{display:block;font-size:11px;font-weight:700;color:#8A7A85;text-transform:uppercase;
+          letter-spacing:.6px;margin-bottom:5px}
+.tf input{width:100%;padding:10px 12px;border:1.5px solid #E8DCE5;border-radius:8px;font-size:14px;
+          font-family:inherit;color:#3C3C3C}
+.tf input:focus{outline:none;border-color:#8C1E70}
+.nbsel{display:flex;gap:8px;align-items:center;margin-top:14px;font-size:13px;flex-wrap:wrap}
+.nbsel button{border:1.5px solid #E8DCE5;background:#fff;border-radius:8px;width:38px;height:38px;
+              font-size:15px;font-weight:700;font-family:inherit;color:#3C3C3C;cursor:pointer}
+.nbsel button.on{border-color:#8C1E70;background:#F4E6EE;color:#5E1349}
+.err{color:#B03A2E;font-size:13px;margin-top:10px;min-height:18px}
+.legend{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:8px;margin-top:16px;
+        padding-top:16px;border-top:1px solid #E8DCE5}
+.leg{display:flex;gap:9px;align-items:center;font-size:12.5px}
+.leg-dot{width:14px;height:14px;border-radius:50%;flex:0 0 14px}
+.game{display:grid;grid-template-columns:1fr 340px;gap:16px}
+@media(max-width:900px){.game{grid-template-columns:1fr}}
+.board{width:100%;height:auto;display:block}
+.case.active{stroke:#111;stroke-width:4}
+.pion{stroke:#fff;stroke-width:2.5;transition:cx .22s ease,cy .22s ease}
+.turn{border-radius:10px;padding:14px 16px;color:#fff;margin-bottom:12px;background:#8C1E70}
+.turn small{display:block;font-size:11px;text-transform:uppercase;letter-spacing:.8px;opacity:.85}
+.turn b{font-size:19px}
+.dice-box{text-align:center;margin-bottom:12px}
+.dice{width:76px;height:76px;margin:0 auto 12px;border:3px solid #8C1E70;border-radius:14px;
+      display:flex;align-items:center;justify-content:center;font-size:38px;font-weight:700;
+      color:#5E1349;background:#fff}
+.dice.roll{animation:sh .09s infinite}
+@keyframes sh{0%{transform:translate(-2px,1px) rotate(-3deg)}50%{transform:translate(2px,-1px) rotate(3deg)}100%{transform:translate(-1px,2px)}}
+.msg{background:#F4E6EE;border-radius:8px;padding:11px 14px;font-size:13px;text-align:center;
+     min-height:44px;display:flex;align-items:center;justify-content:center;margin-bottom:12px}
+.score{border:1px solid #E8DCE5;border-radius:10px;overflow:hidden}
+.score-h{background:#5E1349;color:#fff;padding:9px 13px;font-size:12px;font-weight:700;
+         text-transform:uppercase;letter-spacing:.7px}
+.row{display:flex;align-items:center;gap:9px;padding:9px 12px;border-bottom:1px solid #E8DCE5}
+.row:last-child{border-bottom:0}
+.row.on{background:#F4E6EE}
+.num{width:24px;height:24px;border-radius:50%;background:#3C3C3C;color:#fff;font-size:12px;
+     font-weight:700;display:flex;align-items:center;justify-content:center;flex:0 0 24px}
+.row.on .num{background:#8C1E70}
+.nm{flex:1;font-size:13px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cams{display:flex;gap:3px}
+.cam{width:15px;height:15px;border-radius:50%;border:2px solid #d8cdd5;background:#fff}
+.modal{position:fixed;inset:0;background:rgba(30,10,25,.72);display:none;align-items:center;
+       justify-content:center;padding:16px;z-index:50}
+.modal.on{display:flex}
+.mbox{background:#fff;border-radius:14px;max-width:680px;width:100%;overflow:hidden;
+      max-height:92vh;overflow-y:auto}
+.mhead{padding:15px 22px;color:#fff;background:#5E1349}
+.mhead small{font-size:11px;text-transform:uppercase;letter-spacing:1px;opacity:.9}
+.mhead b{display:block;font-size:17px;margin-top:2px}
+.mbody{padding:20px 22px}
+.qtx{font-size:16px;font-weight:700;color:#5E1349;margin-bottom:16px;line-height:1.45}
+.opt{display:block;width:100%;text-align:left;background:#fff;border:1.5px solid #E8DCE5;
+     border-radius:9px;padding:12px 15px;margin-bottom:8px;font-size:14px;font-family:inherit;
+     color:#3C3C3C;cursor:pointer;line-height:1.4}
+.opt:hover:not(:disabled){border-color:#8C1E70;background:#F4E6EE}
+.opt:disabled{cursor:default}
+.opt.good{border-color:#2C7A4B;background:#E5F2EB;font-weight:700}
+.opt.bad{border-color:#B03A2E;background:#FBE5E5}
+.fb{border-radius:9px;padding:13px 16px;font-size:13.5px;margin-top:14px;display:none}
+.fb.on{display:block}
+.fb.ok{background:#E5F2EB;border-left:4px solid #2C7A4B}
+.fb.ko{background:#FBE5E5;border-left:4px solid #B03A2E}
+.fb b{display:block;margin-bottom:4px}
+.fb .theme{display:block;margin-top:8px;font-size:12px;color:#8A7A85}
+.cam-win{background:#FFF4D6;border-left:4px solid #B07A1E;border-radius:9px;padding:12px 16px;
+         font-size:13.5px;font-weight:700;color:#7A5310;margin-top:10px;display:none}
+.cam-win.on{display:block}
+.pod{display:flex;align-items:center;gap:12px;padding:12px 15px;border:1px solid #E8DCE5;
+     border-radius:9px;margin-bottom:8px}
+.pod.first{border-color:#8C1E70;background:#F4E6EE;border-width:2px}
+.rk{font-size:20px;font-weight:700;color:#8C1E70;width:32px}
+.pod-n{flex:1;font-weight:700;font-size:15px}
+.pod-s{font-size:12.5px;color:#8A7A85;text-align:right}
+.foot{text-align:center;font-size:11.5px;color:#8A7A85;margin-top:20px}
+.hide{display:none}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="head">
+    <h1>Trivial GRC — Jour 3</h1>
+    <p>Gestion de la Relation Client · Fondamentaux de la journée 3 · TMK Performances</p>
+  </div>
+
+  <!-- ÉCRAN 1 -->
+  <div id="scr-setup" class="card">
+    <h2>Avant de commencer</h2>
+    <div class="rule">
+      <b>La règle du jeu.</b> On lance le dé, on avance sur le plateau et on répond à la question de la case
+      où l'on tombe. <b>Bonne réponse</b> → le camembert de la couleur est décroché (s'il manquait) et l'on
+      <b>rejoue</b>. <b>Mauvaise réponse</b> → en équipes, la main passe. Objectif : réunir les
+      <b>5 camemberts</b>. Le thème de la question n'est révélé qu'une fois la réponse donnée.
+    </div>
+    <div class="modes">
+      <button class="btn" id="btn-solo">Jouer seul</button>
+      <button class="btn btn-sec" id="btn-teams">Jouer en équipes</button>
+    </div>
+
+    <div id="team-setup" class="hide">
+      <div class="nbsel">
+        <span style="font-weight:700;color:#5E1349">Nombre d'équipes :</span>
+        <button data-n="2">2</button><button data-n="3">3</button>
+        <button data-n="4">4</button><button data-n="5" class="on">5</button>
+      </div>
+      <p style="font-size:13.5px;margin:12px 0 0">
+        À vous de choisir votre nom d'équipe — il restera affiché toute la partie.
+      </p>
+      <div class="teams" id="team-fields"></div>
+      <button class="btn" id="btn-start">Lancer la partie</button>
+      <div class="err" id="setup-err"></div>
+    </div>
+
+    <div class="legend"><div class="leg"><span class="leg-dot" style="background:#5E1349"></span><span><b>VS</b> · La vente supplémentaire</span></div><div class="leg"><span class="leg-dot" style="background:#2C7A4B"></span><span><b>AR</b> · Additionnelle ou rebond ?</span></div><div class="leg"><span class="leg-dot" style="background:#8C1E70"></span><span><b>DE</b> · Découvrir et repérer</span></div><div class="leg"><span class="leg-dot" style="background:#2E5E8C"></span><span><b>AT</b> · Argumenter et amener l'offre</span></div><div class="leg"><span class="leg-dot" style="background:#B07A1E"></span><span><b>CO</b> · Conclure et conseiller</span></div></div>
+  </div>
+
+  <!-- ÉCRAN 2 -->
+  <div id="scr-game" class="hide">
+    <div class="game">
+      <div class="card">
+        <svg class="board" viewBox="0 0 600 600" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="300" cy="300" r="292" fill="#fff" stroke="#E8DCE5" stroke-width="2"/>
+          <circle cx="300" cy="300" r="198" fill="#F4E6EE" stroke="#E8DCE5" stroke-width="1.5"/>
+          <circle class="case" id="case-0" cx="300.0" cy="54.0" r="28" fill="#5E1349" stroke="#3A0B2D" stroke-width="2"/><text x="300.0" y="59.0" text-anchor="middle" font-size="15" font-weight="700" fill="#fff" font-family="Helvetica,Arial,sans-serif" pointer-events="none">VS</text>
+<circle class="case" id="case-1" cx="376.0" cy="66.0" r="28" fill="#2C7A4B" stroke="#1B4D2F" stroke-width="2"/><text x="376.0" y="71.0" text-anchor="middle" font-size="15" font-weight="700" fill="#fff" font-family="Helvetica,Arial,sans-serif" pointer-events="none">AR</text>
+<circle class="case" id="case-2" cx="444.6" cy="101.0" r="28" fill="#8C1E70" stroke="#5E1349" stroke-width="2"/><text x="444.6" y="106.0" text-anchor="middle" font-size="15" font-weight="700" fill="#fff" font-family="Helvetica,Arial,sans-serif" pointer-events="none">DE</text>
+<circle class="case" id="case-3" cx="499.0" cy="155.4" r="28" fill="#2E5E8C" stroke="#1C3C5C" stroke-width="2"/><text x="499.0" y="160.4" text-anchor="middle" font-size="15" font-weight="700" fill="#fff" font-family="Helvetica,Arial,sans-serif" pointer-events="none">AT</text>
+<circle class="case" id="case-4" cx="534.0" cy="224.0" r="28" fill="#B07A1E" stroke="#7A5310" stroke-width="2"/><text x="534.0" y="229.0" text-anchor="middle" font-size="15" font-weight="700" fill="#fff" font-family="Helvetica,Arial,sans-serif" pointer-events="none">CO</text>
+<circle class="case" id="case-5" cx="546.0" cy="300.0" r="28" fill="#5E1349" stroke="#3A0B2D" stroke-width="2"/><text x="546.0" y="305.0" text-anchor="middle" font-size="15" font-weight="700" fill="#fff" font-family="Helvetica,Arial,sans-serif" pointer-events="none">VS</text>
+<circle class="case" id="case-6" cx="534.0" cy="376.0" r="28" fill="#2C7A4B" stroke="#1B4D2F" stroke-width="2"/><text x="534.0" y="381.0" text-anchor="middle" font-size="15" font-weight="700" fill="#fff" font-family="Helvetica,Arial,sans-serif" pointer-events="none">AR</text>
+<circle class="case" id="case-7" cx="499.0" cy="444.6" r="28" fill="#8C1E70" stroke="#5E1349" stroke-width="2"/><text x="499.0" y="449.6" text-anchor="middle" font-size="15" font-weight="700" fill="#fff" font-family="Helvetica,Arial,sans-serif" pointer-events="none">DE</text>
+<circle class="case" id="case-8" cx="444.6" cy="499.0" r="28" fill="#2E5E8C" stroke="#1C3C5C" stroke-width="2"/><text x="444.6" y="504.0" text-anchor="middle" font-size="15" font-weight="700" fill="#fff" font-family="Helvetica,Arial,sans-serif" pointer-events="none">AT</text>
+<circle class="case" id="case-9" cx="376.0" cy="534.0" r="28" fill="#B07A1E" stroke="#7A5310" stroke-width="2"/><text x="376.0" y="539.0" text-anchor="middle" font-size="15" font-weight="700" fill="#fff" font-family="Helvetica,Arial,sans-serif" pointer-events="none">CO</text>
+<circle class="case" id="case-10" cx="300.0" cy="546.0" r="28" fill="#5E1349" stroke="#3A0B2D" stroke-width="2"/><text x="300.0" y="551.0" text-anchor="middle" font-size="15" font-weight="700" fill="#fff" font-family="Helvetica,Arial,sans-serif" pointer-events="none">VS</text>
+<circle class="case" id="case-11" cx="224.0" cy="534.0" r="28" fill="#2C7A4B" stroke="#1B4D2F" stroke-width="2"/><text x="224.0" y="539.0" text-anchor="middle" font-size="15" font-weight="700" fill="#fff" font-family="Helvetica,Arial,sans-serif" pointer-events="none">AR</text>
+<circle class="case" id="case-12" cx="155.4" cy="499.0" r="28" fill="#8C1E70" stroke="#5E1349" stroke-width="2"/><text x="155.4" y="504.0" text-anchor="middle" font-size="15" font-weight="700" fill="#fff" font-family="Helvetica,Arial,sans-serif" pointer-events="none">DE</text>
+<circle class="case" id="case-13" cx="101.0" cy="444.6" r="28" fill="#2E5E8C" stroke="#1C3C5C" stroke-width="2"/><text x="101.0" y="449.6" text-anchor="middle" font-size="15" font-weight="700" fill="#fff" font-family="Helvetica,Arial,sans-serif" pointer-events="none">AT</text>
+<circle class="case" id="case-14" cx="66.0" cy="376.0" r="28" fill="#B07A1E" stroke="#7A5310" stroke-width="2"/><text x="66.0" y="381.0" text-anchor="middle" font-size="15" font-weight="700" fill="#fff" font-family="Helvetica,Arial,sans-serif" pointer-events="none">CO</text>
+<circle class="case" id="case-15" cx="54.0" cy="300.0" r="28" fill="#5E1349" stroke="#3A0B2D" stroke-width="2"/><text x="54.0" y="305.0" text-anchor="middle" font-size="15" font-weight="700" fill="#fff" font-family="Helvetica,Arial,sans-serif" pointer-events="none">VS</text>
+<circle class="case" id="case-16" cx="66.0" cy="224.0" r="28" fill="#2C7A4B" stroke="#1B4D2F" stroke-width="2"/><text x="66.0" y="229.0" text-anchor="middle" font-size="15" font-weight="700" fill="#fff" font-family="Helvetica,Arial,sans-serif" pointer-events="none">AR</text>
+<circle class="case" id="case-17" cx="101.0" cy="155.4" r="28" fill="#8C1E70" stroke="#5E1349" stroke-width="2"/><text x="101.0" y="160.4" text-anchor="middle" font-size="15" font-weight="700" fill="#fff" font-family="Helvetica,Arial,sans-serif" pointer-events="none">DE</text>
+<circle class="case" id="case-18" cx="155.4" cy="101.0" r="28" fill="#2E5E8C" stroke="#1C3C5C" stroke-width="2"/><text x="155.4" y="106.0" text-anchor="middle" font-size="15" font-weight="700" fill="#fff" font-family="Helvetica,Arial,sans-serif" pointer-events="none">AT</text>
+<circle class="case" id="case-19" cx="224.0" cy="66.0" r="28" fill="#B07A1E" stroke="#7A5310" stroke-width="2"/><text x="224.0" y="71.0" text-anchor="middle" font-size="15" font-weight="700" fill="#fff" font-family="Helvetica,Arial,sans-serif" pointer-events="none">CO</text>
+
+          <text x="300" y="292" text-anchor="middle" font-size="24" font-weight="700" fill="#5E1349">Trivial GRC</text>
+          <text x="300" y="320" text-anchor="middle" font-size="13" fill="#8C1E70">Jour 3</text>
+          <g id="pions"></g>
+        </svg>
+      </div>
+      <div>
+        <div class="turn" id="turn"><small>Au tour de</small><b id="turn-name">—</b></div>
+        <div class="dice-box">
+          <div class="dice" id="dice">?</div>
+          <button class="btn" id="btn-roll" style="width:100%">Lancer le dé</button>
+        </div>
+        <div class="msg" id="msg">À vous de jouer !</div>
+        <div class="score">
+          <div class="score-h">Camemberts</div>
+          <div id="score-rows"></div>
+        </div>
+        <button class="btn btn-sec" id="btn-reset" style="width:100%;margin-top:12px">Nouvelle partie</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ÉCRAN 3 -->
+  <div id="scr-win" class="card hide">
+    <h2 id="win-title">Partie terminée</h2>
+    <div id="podium"></div>
+    <button class="btn" id="btn-again" style="margin-top:10px">Rejouer</button>
+  </div>
+
+  <div class="foot">TMK Performances - N° Siret : 49841924100027 - Code NAF : 8559A</div>
+</div>
+
+<div class="modal" id="modal">
+  <div class="mbox">
+    <div class="mhead"><small id="mkicker">Question</small><b id="mteam">—</b></div>
+    <div class="mbody">
+      <div class="qtx" id="qtx"></div>
+      <div id="opts"></div>
+      <div class="fb" id="fb"></div>
+      <div class="cam-win" id="camwin"></div>
+      <button class="btn hide" id="btn-next" style="width:100%;margin-top:14px">Continuer</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const D = {"cats": {"VS": {"key": "VS", "label": "La vente supplémentaire", "color": "#5E1349", "dark": "#3A0B2D"}, "AR": {"key": "AR", "label": "Additionnelle ou rebond ?", "color": "#2C7A4B", "dark": "#1B4D2F"}, "DE": {"key": "DE", "label": "Découvrir et repérer", "color": "#8C1E70", "dark": "#5E1349"}, "AT": {"key": "AT", "label": "Argumenter et amener l'offre", "color": "#2E5E8C", "dark": "#1C3C5C"}, "CO": {"key": "CO", "label": "Conclure et conseiller", "color": "#B07A1E", "dark": "#7A5310"}}, "order": ["VS", "AR", "DE", "AT", "CO"], "questions": {"VS": [{"q": "Sur quoi s'appuie une vente supplémentaire ?", "options": ["Sur un fichier de prospects", "Sur un contact déjà engagé", "Sur une campagne de publicité", "Sur une baisse de prix"], "correct": 1, "feedback": "On profite du contexte : le client est déjà là, son attention est acquise."}, {"q": "Quelles sont les deux formes de la vente supplémentaire ?", "options": ["Directe et indirecte", "Physique et en ligne", "Additionnelle et au rebond", "Simple et complexe"], "correct": 2, "feedback": "La vente additionnelle et la vente au rebond."}, {"q": "Une vente supplémentaire réussie est…", "options": ["Gagnante pour le vendeur seul", "Une façon d'écouler les stocks", "Un passage obligé du script", "Gagnante pour le client et pour l'entreprise"], "correct": 3, "feedback": "C'est une relation gagnant-gagnant."}, {"q": "Quelle est la première étape de l'effet domino ?", "options": ["Satisfaire un besoin", "Fidéliser", "Augmenter la sympathie", "Instaurer la confiance"], "correct": 0, "feedback": "Satisfaire le besoin déclenche la confiance, puis la sympathie, puis la fidélisation."}, {"q": "Quel indicateur la vente supplémentaire fait-elle progresser directement ?", "options": ["Le taux d'absentéisme", "Le panier moyen", "Le nombre de réclamations", "Le délai de livraison"], "correct": 1, "feedback": "Chaque client achète davantage : le panier moyen augmente."}, {"q": "« Vendre, c'est forcément déranger. » Que répondre ?", "options": ["C'est vrai, il faut s'excuser", "C'est vrai, mais il faut le faire", "C'est faux si l'offre répond à un besoin réel", "C'est faux si le prix est bas"], "correct": 2, "feedback": "Proposer une offre utile, au bon moment, c'est rendre service."}], "AR": [{"q": "Quel mot résume le critère qui distingue VA et VR ?", "options": ["Le lien", "Le prix", "Le délai", "Le stock"], "correct": 0, "feedback": "L'offre est-elle liée à l'achat ou à la demande ? Oui : VA. Non : VR."}, {"q": "À la boulangerie, pour un sandwich : quelle proposition est un rebond ?", "options": ["Une boisson", "Un dessert", "Une baguette pour le soir", "Une formule avec chips"], "correct": 2, "feedback": "Le dîner est un autre besoin que le déjeuner."}, {"q": "Chez le coiffeur, un soin pour faciliter le brushing est…", "options": ["Un rebond", "Une vente additionnelle", "Un cadeau", "Une réclamation"], "correct": 1, "feedback": "Le soin prolonge la prestation en cours."}, {"q": "Une imprimante et ses cartouches : c'est…", "options": ["Un rebond", "Une promotion", "Une vente liée obligatoire", "Une vente additionnelle"], "correct": 3, "feedback": "Sans encre, l'imprimante ne sert à rien : complément direct."}, {"q": "Quelle est la première question intérieure de la vente additionnelle ?", "options": ["Que manque-t-il pour que le produit fonctionne ?", "Combien puis-je gagner ?", "Le client est-il pressé ?", "Quel est le stock restant ?"], "correct": 0, "feedback": "D'abord l'indispensable, ensuite ce qui rend l'usage optimal."}, {"q": "Le rebond se place…", "options": ["Avant l'identification du client", "Pendant la découverte de la demande", "Après la prise de congé", "Une fois la demande initiale réglée"], "correct": 3, "feedback": "La demande du client passe toujours en premier."}], "DE": [{"q": "Comment appelle-t-on l'indice sur lequel repose un rebond ?", "options": ["Le point final", "Le point d'appui", "Le point de vente", "Le point mort"], "correct": 1, "feedback": "Le point d'appui, ou ancrage : un élément concret du dossier ou de l'échange."}, {"q": "Que veut dire le second « Q » du QQOQCP ?", "options": ["Qualité", "Quantité", "Quoi", "Quotidien"], "correct": 2, "feedback": "Qui, Quoi, Où, Quand, Comment, Pourquoi."}, {"q": "Quel type de question fait parler le client ?", "options": ["La question ouverte", "La question fermée", "La question piège", "La question à choix unique"], "correct": 0, "feedback": "La question ouverte invite à raconter."}, {"q": "L'observation active consiste à…", "options": ["Regarder l'heure", "Surveiller ses collègues", "Attendre que le client parle", "Lire le dossier client pendant l'échange"], "correct": 3, "feedback": "L'historique du client est une mine de points d'appui."}, {"q": "Dans l'animalerie, quel indice déclenche le rebond ?", "options": ["Le client paie par carte", "Le client rachète sans cesse des poissons", "Le client est pressé", "Le client demande une remise"], "correct": 1, "feedback": "Des pertes répétées révèlent un besoin : un aquarium équilibré."}, {"q": "Quel est le piège à éviter pendant l'argumentation ?", "options": ["Le monologue", "Le sourire", "La reformulation", "Le silence après une question"], "correct": 0, "feedback": "L'échange doit rester un dialogue."}], "AT": [{"q": "Que signifie le B de C.A.B.P. ?", "options": ["Budget", "Besoin", "Bénéfice", "Bonus"], "correct": 2, "feedback": "Caractéristique, Avantage, Bénéfice, Preuve."}, {"q": "« Semelle en céramique » : c'est…", "options": ["Une caractéristique", "Un avantage", "Un bénéfice", "Une preuve"], "correct": 0, "feedback": "Un fait technique, à traduire en bénéfice."}, {"q": "Quelle amorce crée une prise de conscience ?", "options": ["« Ne quittez pas… »", "« Et vous n'avez rien prévu pour… ? »", "« C'est noté… »", "« Au revoir… »"], "correct": 1, "feedback": "Elle met doucement le doigt sur un oubli."}, {"q": "Quelle formule sonne comme le conseil d'un expert ?", "options": ["« Je peux essayer de… »", "« Il faudrait peut-être… »", "« Normalement, ça marche… »", "« Je vous recommande… »"], "correct": 3, "feedback": "Assertive et bienveillante, elle guide sans imposer."}, {"q": "Après l'ancrage, qu'est-ce qui précède la proposition ?", "options": ["Le paiement", "La remise", "Le pont", "Le compte rendu"], "correct": 2, "feedback": "Le pont, c'est la phrase de transition."}, {"q": "Une offre de rebond doit être pertinente, bénéfique et…", "options": ["Au service du client", "La plus chère possible", "Valable un seul jour", "Acceptée immédiatement"], "correct": 0, "feedback": "Ce sont les trois critères de la règle d'or."}], "CO": [{"q": "Quelle question demande clairement l'accord ?", "options": ["« C'est intéressant, non ? »", "« Voilà, voilà… »", "« Vous voyez ? »", "« Je l'ajoute à votre commande ? »"], "correct": 3, "feedback": "Une demande explicite appelle une réponse claire."}, {"q": "Dans l'appel du fer à repasser, quelle erreur coûte le plus cher ?", "options": ["Un ton trop courtois", "L'absence de demande d'engagement", "Une présentation trop longue", "Une remise trop forte"], "correct": 1, "feedback": "La conseillère ne demande jamais l'accord de la cliente."}, {"q": "« Je vous rappelle », dit la cliente. Que faire ?", "options": ["Proposer soi-même un moment précis", "Raccrocher aussitôt", "Baisser le prix", "Insister jusqu'au oui"], "correct": 0, "feedback": "On garde l'initiative, avec l'accord de la cliente."}, {"q": "Que contient la formalisation ?", "options": ["Les compliments au client", "La présentation du service", "Ce qui est convenu et la suite", "Une nouvelle offre"], "correct": 2, "feedback": "Quoi, quand, comment."}, {"q": "Comment doit être un bon compte rendu ?", "options": ["Long et détaillé", "Factuel et concis", "Amusant", "Rédigé par le client"], "correct": 1, "feedback": "Des faits, des phrases courtes, aucun jugement."}, {"q": "Le client refuse votre offre. Que faites-vous ?", "options": ["Vous recommencez l'argumentaire", "Vous vous excusez longuement", "Vous raccrochez", "Vous en prenez note et terminez l'appel avec le sourire"], "correct": 3, "feedback": "Un non est une information. La relation compte plus que la vente du jour."}]}, "layout": ["VS", "AR", "DE", "AT", "CO", "VS", "AR", "DE", "AT", "CO", "VS", "AR", "DE", "AT", "CO", "VS", "AR", "DE", "AT", "CO"], "pos": [[300.0, 54.0], [376.0, 66.0], [444.6, 101.0], [499.0, 155.4], [534.0, 224.0], [546.0, 300.0], [534.0, 376.0], [499.0, 444.6], [444.6, 499.0], [376.0, 534.0], [300.0, 546.0], [224.0, 534.0], [155.4, 499.0], [101.0, 444.6], [66.0, 376.0], [54.0, 300.0], [66.0, 224.0], [101.0, 155.4], [155.4, 101.0], [224.0, 66.0]]};
+let NB = 5, S = null, solo = false;
+
+// ---------- SETUP ----------
+function drawFields(){
+  const tf = document.getElementById('team-fields');
+  tf.innerHTML = '';
+  for (let i = 0; i < NB; i++){
+    const d = document.createElement('div');
+    d.className = 'tf';
+    d.innerHTML = '<label>Équipe ' + (i+1) + '</label>' +
+      '<input type="text" id="tn-' + i + '" maxlength="24" placeholder="Nom choisi par l\'équipe">';
+    tf.appendChild(d);
+  }
+}
+document.querySelectorAll('.nbsel button').forEach(b => {
+  b.onclick = () => {
+    document.querySelectorAll('.nbsel button').forEach(x => x.classList.remove('on'));
+    b.classList.add('on');
+    NB = parseInt(b.dataset.n, 10);
+    drawFields();
+  };
+});
+document.getElementById('btn-teams').onclick = () => {
+  document.getElementById('team-setup').classList.remove('hide');
+  drawFields();
+};
+document.getElementById('btn-solo').onclick = () => { solo = true; NB = 1; startGame(['Vous']); };
+document.getElementById('btn-start').onclick = () => {
+  const names = [];
+  for (let i = 0; i < NB; i++) names.push(document.getElementById('tn-' + i).value.trim());
+  const err = document.getElementById('setup-err');
+  if (names.some(n => n === '')) { err.textContent = 'Chaque équipe doit avoir un nom avant de commencer.'; return; }
+  if (new Set(names.map(n => n.toLowerCase())).size !== NB) {
+    err.textContent = 'Deux équipes portent le même nom — départagez-les.'; return; }
+  err.textContent = ''; solo = false; startGame(names);
+};
+
+function shuffle(a){ for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];} return a; }
+
+function startGame(names){
+  S = { teams: names.map(n => ({name:n, pos:0, cams:new Set(), ok:0, tot:0})),
+        cur: 0, busy: false, pool: {}, idx: {}, posBag: [] };
+  D.order.forEach(k => { S.pool[k] = shuffle(D.questions[k].map((_, i) => i)); S.idx[k] = 0; });
+  document.getElementById('scr-setup').classList.add('hide');
+  document.getElementById('scr-win').classList.add('hide');
+  document.getElementById('scr-game').classList.remove('hide');
+  document.getElementById('turn').style.display = solo ? 'none' : 'block';
+  drawPions(); render();
+  document.getElementById('msg').textContent = 'À vous de jouer !';
+}
+
+// ---------- PIONS ----------
+function pionXY(i){
+  const p = D.pos[S.teams[i].pos];
+  if (S.teams.length === 1) return [p[0], p[1]];
+  const a = (i / S.teams.length) * 2 * Math.PI;
+  return [p[0] + 19 * Math.cos(a), p[1] + 19 * Math.sin(a)];
+}
+function drawPions(){
+  const g = document.getElementById('pions'); g.innerHTML = '';
+  S.teams.forEach((t, i) => {
+    const c = document.createElementNS('http://www.w3.org/2000/svg','circle');
+    c.setAttribute('class','pion'); c.setAttribute('id','pion-'+i); c.setAttribute('r', 13);
+    const tx = document.createElementNS('http://www.w3.org/2000/svg','text');
+    tx.setAttribute('id','pt-'+i); tx.setAttribute('text-anchor','middle');
+    tx.setAttribute('font-size','12'); tx.setAttribute('font-weight','700');
+    tx.setAttribute('fill','#fff'); tx.setAttribute('pointer-events','none');
+    tx.textContent = S.teams.length === 1 ? '' : (i+1);
+    g.appendChild(c); g.appendChild(tx);
+  });
+  movePions();
+}
+function movePions(){
+  S.teams.forEach((t, i) => {
+    const [x, y] = pionXY(i);
+    const c = document.getElementById('pion-'+i), tx = document.getElementById('pt-'+i);
+    c.setAttribute('cx', x); c.setAttribute('cy', y);
+    c.setAttribute('fill', i === S.cur ? '#8C1E70' : '#3C3C3C');
+    c.setAttribute('r', i === S.cur ? 15 : 13);
+    tx.setAttribute('x', x); tx.setAttribute('y', y + 4.5);
+  });
+}
+
+// ---------- RENDU ----------
+function esc(s){ return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+function render(){
+  document.getElementById('turn-name').textContent = S.teams[S.cur].name;
+  const rows = document.getElementById('score-rows'); rows.innerHTML = '';
+  S.teams.forEach((t, i) => {
+    let cams = '';
+    D.order.forEach(k => {
+      const c = D.cats[k];
+      cams += '<div class="cam" style="' + (t.cams.has(k) ? 'background:'+c.color+';border-color:'+c.dark : '') +
+              '" title="' + c.label + '"></div>';
+    });
+    rows.innerHTML += '<div class="row' + (i === S.cur ? ' on' : '') + '">' +
+      (S.teams.length === 1 ? '' : '<div class="num">'+(i+1)+'</div>') +
+      '<div class="nm">' + esc(t.name) + '</div><div class="cams">' + cams + '</div></div>';
+  });
+  movePions();
+}
+
+// ---------- DÉ ----------
+document.getElementById('btn-roll').onclick = function(){
+  if (S.busy) return;
+  S.busy = true; this.disabled = true;
+  const dice = document.getElementById('dice');
+  dice.classList.add('roll');
+  const tick = setInterval(() => { dice.textContent = 1 + Math.floor(Math.random()*6); }, 70);
+  setTimeout(() => {
+    clearInterval(tick); dice.classList.remove('roll');
+    const v = 1 + Math.floor(Math.random()*6);
+    dice.textContent = v;
+    document.getElementById('msg').textContent =
+      (solo ? 'Vous avancez' : S.teams[S.cur].name + ' avance') + ' de ' + v + ' case' + (v>1?'s':'') + '.';
+    step(v);
+  }, 850);
+};
+function step(left){
+  if (left === 0){ arrive(); return; }
+  S.teams[S.cur].pos = (S.teams[S.cur].pos + 1) % D.layout.length;
+  movePions();
+  setTimeout(() => step(left-1), 230);
+}
+function arrive(){
+  const idx = S.teams[S.cur].pos;
+  document.querySelectorAll('.case').forEach(c => c.classList.remove('active'));
+  document.getElementById('case-'+idx).classList.add('active');
+  setTimeout(() => openQ(D.layout[idx]), 320);
+}
+
+// ---------- QUESTION ----------
+let pending = null;
+
+// Sac de positions : A, B, C et D sortent chacune une fois par groupe de
+// quatre questions. Aucune lettre ne peut donc dominer une partie.
+function nextPos(){
+  if (S.posBag.length === 0) S.posBag = shuffle([0,1,2,3]);
+  return S.posBag.pop();
+}
+
+function openQ(key){
+  if (S.idx[key] >= D.questions[key].length){ S.pool[key] = shuffle(S.pool[key]); S.idx[key] = 0; }
+  const q = D.questions[key][S.pool[key][S.idx[key]++]];
+
+  // Les options sont remélangées à chaque tirage et la bonne réponse placée
+  // à la position fournie par le sac.
+  const target = nextPos();
+  const good = q.options[q.correct];
+  const opts = q.options.filter((_, j) => j !== q.correct);
+  shuffle(opts);
+  opts.splice(target, 0, good);
+  pending = {key: key, q: q, options: opts, correct: target};
+
+  document.getElementById('mkicker').textContent = 'Question';
+  document.getElementById('mteam').textContent = solo ? 'À vous' : S.teams[S.cur].name;
+  document.getElementById('qtx').textContent = q.q;
+  document.getElementById('fb').className = 'fb';
+  document.getElementById('camwin').className = 'cam-win';
+  document.getElementById('btn-next').classList.add('hide');
+
+  const box = document.getElementById('opts'); box.innerHTML = '';
+  opts.forEach((o, i) => {
+    const b = document.createElement('button');
+    b.className = 'opt'; b.textContent = String.fromCharCode(65+i) + '.  ' + o;
+    b.onclick = () => answer(i);
+    box.appendChild(b);
+  });
+  document.getElementById('modal').classList.add('on');
+}
+
+function answer(i){
+  const q = pending.q, key = pending.key, t = S.teams[S.cur];
+  document.querySelectorAll('#opts .opt').forEach((b, j) => {
+    b.disabled = true;
+    if (j === pending.correct) b.classList.add('good');
+    else if (j === i) b.classList.add('bad');
+  });
+  const good = (i === pending.correct);
+  t.tot++; if (good) t.ok++;
+
+  const fb = document.getElementById('fb');
+  fb.className = 'fb on ' + (good ? 'ok' : 'ko');
+  fb.innerHTML = '<b>' + (good ? 'Bonne réponse' : 'Réponse incorrecte') + '</b>' + esc(q.feedback) +
+                 '<span class="theme">Thème : ' + esc(D.cats[key].label) + '</span>';
+
+  if (good && !t.cams.has(key)){
+    t.cams.add(key);
+    const cw = document.getElementById('camwin');
+    cw.textContent = 'Camembert « ' + D.cats[key].label + ' » décroché !';
+    cw.className = 'cam-win on';
+  }
+  pending.good = good;
+  render();
+  document.getElementById('btn-next').classList.remove('hide');
+}
+
+document.getElementById('btn-next').onclick = function(){
+  document.getElementById('modal').classList.remove('on');
+  const t = S.teams[S.cur];
+  if (t.cams.size === D.order.length){ win(); return; }
+  const msg = document.getElementById('msg');
+  if (pending.good || solo){
+    msg.textContent = solo ? 'Relancez le dé.' : t.name + ' rejoue !';
+  } else {
+    S.cur = (S.cur + 1) % S.teams.length;
+    msg.textContent = 'Au tour de ' + S.teams[S.cur].name + '.';
+  }
+  S.busy = false;
+  document.getElementById('btn-roll').disabled = false;
+  document.getElementById('dice').textContent = '?';
+  render();
+};
+
+// ---------- FIN ----------
+function win(){
+  const rank = S.teams.slice().sort((a,b) =>
+    b.cams.size - a.cams.size || (b.tot ? b.ok/b.tot : 0) - (a.tot ? a.ok/a.tot : 0));
+  document.getElementById('win-title').textContent =
+    solo ? 'Les 5 camemberts sont réunis !' : rank[0].name + ' remporte la partie !';
+  const p = document.getElementById('podium'); p.innerHTML = '';
+  rank.forEach((t, i) => {
+    const pct = t.tot ? Math.round(100*t.ok/t.tot) : 0;
+    p.innerHTML += '<div class="pod' + (i===0 ? ' first' : '') + '">' +
+      (solo ? '' : '<div class="rk">'+(i+1)+'</div>') +
+      '<div class="pod-n">' + esc(t.name) + '</div>' +
+      '<div class="pod-s">' + t.cams.size + ' / 5 camemberts<br>' + t.ok + ' / ' + t.tot +
+      ' bonnes réponses (' + pct + ' %)</div></div>';
+  });
+  document.getElementById('scr-game').classList.add('hide');
+  document.getElementById('scr-win').classList.remove('hide');
+}
+function back(){
+  document.getElementById('scr-game').classList.add('hide');
+  document.getElementById('scr-win').classList.add('hide');
+  document.getElementById('scr-setup').classList.remove('hide');
+  document.getElementById('team-setup').classList.add('hide');
+  document.getElementById('dice').textContent = '?';
+  document.getElementById('btn-roll').disabled = false;
+  solo = false;
+}
+document.getElementById('btn-reset').onclick = back;
+document.getElementById('btn-again').onclick = back;
+</script>
+</body>
+</html>
